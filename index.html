@@ -391,10 +391,10 @@
                 return;
             }
 
+            // Updated Condition: Alert user but continue calculation
             if ((propType === "Commercial" || propType === "Industrial" || propType === "Commercial/Industrial") && hasPRE === "Yes") {
-                alert("STATUS: MANUAL REVIEW REQUIRED\n\nEXPLANATION:\nA Principal Residence Exemption (PRE) is generally associated with residential property. Please verify the selected Property Type and PRE status.\n\nFINAL LATE FEE: Error!");
-                outLateFee.textContent = "Error!";
-                return;
+                alert("Please contact the Commercial team for follow up review.");
+                // Script continues instead of returning an error
             }
 
             // 3. Calculate Days (Engine B4)[cite: 1]
@@ -409,7 +409,6 @@
             // 5. Determine Daily Rate and Maximum Penalty based on Statutory Rules[cite: 1]
             let dailyRate = 0;
             let maxPenalty = 0;
-            // Note: JS Date handles local timezones strangely sometimes, parsing a string directly avoids offset issues.
             const ruleDate422025 = new Date('2025-04-02T00:00:00');
 
             if (propType === "Residential") {
@@ -421,7 +420,7 @@
                         dailyRate = 5;
                         maxPenalty = 200;
                     } else {
-                        dailyRate = 5;
+                        dailyRate = 20;
                         maxPenalty = 4000;
                     }
                 }
