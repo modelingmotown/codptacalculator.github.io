@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Transfer Affidavit Late Fee Calculator</title>
+    <style>
+        :root {
+            --bg-black: #000000;
+            --text-white: #ffffff;
+            --panel-bg: #e5e4ef;
+            --header-bg: #ffffff;
+            --calc-yellow: #fde99e;
+            --calc-red: #ffadac;
+            --border-color: #333333;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+        }
+
+        td {
+            border: 1px solid var(--border-color);
+            padding: 5px 8px;
+            height: 30px;
+        }
+
+        .label-cell {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            text-align: right;
+            font-weight: bold;
+            width: 55%;
+        }
+
+        .input-cell {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 0;
+        }
+
+        input, select {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            border: none;
+            padding: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus {
+            outline: 2px solid #0058d6;
+        }
+
+        .calc-label {
+            background-color: var(--calc-yellow);
+            color: #000000;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .calc-value {
+            background-color: var(--calc-yellow);
+            color: #000000;
+            text-align: right;
+        }
+
+        .late-fee-row {
+            background-color: var(--calc-red);
+            color: #000000;
+            height: 80px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .late-fee-label {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .late-fee-amount {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-header {
+            background-color: var(--header-bg);
+            color: #000000;
+            font-weight: bold;
+            text-align: center;
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-content {
+            background-color: var(--panel-bg);
+            color: #000000;
+            flex-grow: 1;
+            padding: 20px;
+            font-size: 18px;
+        }
+
+        .determination-content {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .determination-content p {
+            margin: 0;
+        }
+
+        .instructions-content {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .instructions-content h4 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .instructions-content ul {
+            padding-left: 20px;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .instructions-content li {
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            width: 100%;
+            max-width: 1400px;
+            text-align: right;
+            margin-top: 10px;
+            font-size: 12px;
+            font-style: italic;
+            color: #aaaaaa;
+        }
+        
+        .submit-btn {
+            margin-top: 15px;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #0058d6;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .submit-btn:hover {
+            background-color: #0043a4;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Property Transfer Affidavit Late Fee Calculator</h1>
+
+    <div class="container">
+        <!-- Column 1: Inputs and Math -->
+        <div class="input-section">
+            <table>
+                <tr>
+                    <td class="label-cell">Transfer Date</td>
+                    <td class="input-cell"><input type="date" id="transferDate" value="2026-05-01"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">PTA Filing Date</td>
+                    <td class="input-cell"><input type="date" id="filingDate" value="2026-07-22"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Property Type</td>
+                    <td class="input-cell">
+                        <select id="propertyType">
+                            <option value="Residential">Residential</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Industrial">Industrial</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Qualified Exemption?</td>
+                    <td class="input-cell">
+                        <select id="exemption">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-cell">PRE Filed?</td>
+                    <td class="input-cell">
+                        <select id="preFiled">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-cell">DLBA Property?</td>
+                    <td class="input-cell">
+                        <select id="dlba">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Sale Price > $100 Million</td>
+                    <td class="input-cell">
+                        <select id="salePrice">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="calc-label">Days Since Transfer</td>
+                    <td class="calc-value" id="outDaysSince">82</td>
+                </tr>
+                <tr>
+                    <td class="calc-label">Penalty Days</td>
+                    <td class="calc-value" id="outPenaltyDays">37</td>
+                </tr>
+                <tr>
+                    <td class="calc-label">Daily Rate</td>
+                    <td class="calc-value" id="outDailyRate">5</td>
+                </tr>
+                <tr>
+                    <td class="calc-label">Maximum Penalty</td>
+                    <td class="calc-value" id="outMaxPenalty">200</td>
+                </tr>
+            </table>
+            <div class="late-fee-row">
+                <span class="late-fee-label">Late Fee:</span>
+                <span class="late-fee-amount" id="outLateFee">185</span>
+            </div>
+            
+            <button id="submitBtn" class="submit-btn">Calculate Late Fee</button>
+        </div>
+
+        <!-- Column 2: Status & Explanation -->
+        <div class="panel">
+            <div class="panel-header">Late Fee Determination</div>
+            <div class="panel-content determination-content">
+                <p>STATUS: Late Fee Applies</p>
+                <p>EXPLANATION:<br>
+                Residential transfer on or after April 2, 2025<br>
+                with a PRE on file. Maximum late fee is capped<br>
+                at $200.</p>
+                <p>PENALTY DAYS: <span id="textPenaltyDays">37</span><br>
+                FINAL LATE FEE: $<span id="textFinalFee">185</span></p>
+            </div>
+        </div>
+
+        <!-- Column 3: Instructions -->
+        <div class="panel">
+            <div class="panel-header">Instructions / Resources</div>
+            <div class="panel-content instructions-content">
+                <h4>Before calculating the late fee:</h4>
+                <ul>
+                    <li>Enter all information using the calendar popup and drop down menus.</li>
+                    <li>Review all selections before calculating late fee.</li>                    
+                    <li>Verify the determined late fee - confirm the applicable rule(s) were applied.</li>
+                </ul>               
+                
+                <h4>Reminders</h4>
+                <ul>
+                    <li>Tax auction purchases are subject to PTA late fees.</li>
+                    <li>Family Transfers must be between blood relatives to qualify for exemptions.</li>
+                </ul>
+
+                <h4>Useful links:</h4>
+                <ul>
+                    <li><a href="https://detroitmi.gov/sites/detroitmi.localhost/files/forms/2025-04/L-4260%20Property%20Transfer%20Affidavit%20Form%20Rev%2003-25.pdf">PTA Form</a></li>
+                    <li><a href="https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor/property-assessment-documents">Property Assessment Documents</a></li>
+                    <li><a href="https://www.michigan.gov/taxes/-/media/Project/Websites/treasury/MISC_9/TransferOwnershipGuidelines.pdf?rev=ea1b94e506764e73962f7a993de570e0&hash=CBA999DB97340912852A65DA05C0203D">Transfer of Ownership Guidelines</a></li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        For workbook errors please contact the Assessor's Data Analysis team.
+    </div>
+
+    <script>
+        // Target the input elements
+        const transferDateInput = document.getElementById('transferDate');
+        const filingDateInput = document.getElementById('filingDate');
+        const propertyTypeInput = document.getElementById('propertyType');
+        const exemptionInput = document.getElementById('exemption');
+        const preFiledInput = document.getElementById('preFiled');
+        const dlbaInput = document.getElementById('dlba');
+        const salePriceInput = document.getElementById('salePrice');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Target the output elements
+        const outDaysSince = document.getElementById('outDaysSince');
+        const outPenaltyDays = document.getElementById('outPenaltyDays');
+        const outDailyRate = document.getElementById('outDailyRate');
+        const outMaxPenalty = document.getElementById('outMaxPenalty');
+        const outLateFee = document.getElementById('outLateFee');
+        const textPenaltyDays = document.getElementById('textPenaltyDays');
+        const textFinalFee = document.getElementById('textFinalFee');
+
+        // Event listener for the Submit button
+        submitBtn.addEventListener('click', calculateFee);
+
+        function calculateFee() {
+            // 1. Get Values
+            const tDate = new Date(transferDateInput.value);
+            const fDate = new Date(filingDateInput.value);
+            const propType = propertyTypeInput.value;
+            const isExempt = exemptionInput.value;
+            const hasPRE = preFiledInput.value;
+            const isDLBA = dlbaInput.value;
+            const over100M = salePriceInput.value;
+
+            // Default statutory grace period (45 days)
+            const gracePeriod = 45; 
+
+            // Reset outputs
+            outDaysSince.textContent = "0";
+            outPenaltyDays.textContent = "0";
+            outDailyRate.textContent = "0";
+            outMaxPenalty.textContent = "0";
+            outLateFee.textContent = "0";
+
+            // 2. Validate Manual Review Error States[cite: 1]
+            if (fDate < tDate) {
+                alert("STATUS: MANUAL REVIEW REQUIRED\n\nEXPLANATION:\nThe PTA Filing Date occurs before the Transfer Date. Please verify both dates before relying on the calculated late fee.\n\nFINAL LATE FEE: Error!");
+                outLateFee.textContent = "Error!";
+                return;
+            }
+
+            if (isExempt === "Yes" && isDLBA === "Yes") {
+                alert("STATUS: MANUAL REVIEW REQUIRED\n\nEXPLANATION:\nBoth 'Qualified Statutory Exemption' and 'DLBA Property' are marked 'Yes'. Verify the transfer documents and correct the selections before relying on the calculated late fee.\n\nFINAL LATE FEE: Error!");
+                outLateFee.textContent = "Error!";
+                return;
+            }
+
+            if ((propType === "Commercial" || propType === "Industrial" || propType === "Commercial/Industrial") && hasPRE === "Yes") {
+                alert("STATUS: MANUAL REVIEW REQUIRED\n\nEXPLANATION:\nA Principal Residence Exemption (PRE) is generally associated with residential property. Please verify the selected Property Type and PRE status.\n\nFINAL LATE FEE: Error!");
+                outLateFee.textContent = "Error!";
+                return;
+            }
+
+            // 3. Calculate Days (Engine B4)[cite: 1]
+            const diffTime = fDate.getTime() - tDate.getTime();
+            const daysSince = Math.floor(diffTime / (1000 * 3600 * 24));
+            outDaysSince.textContent = daysSince;
+
+            // 4. Calculate Penalty Days (Engine B5)[cite: 1]
+            const penaltyDays = Math.max(0, daysSince - gracePeriod);
+            outPenaltyDays.textContent = penaltyDays;
+
+            // 5. Determine Daily Rate and Maximum Penalty based on Statutory Rules[cite: 1]
+            let dailyRate = 0;
+            let maxPenalty = 0;
+            // Note: JS Date handles local timezones strangely sometimes, parsing a string directly avoids offset issues.
+            const ruleDate422025 = new Date('2025-04-02T00:00:00');
+
+            if (propType === "Residential") {
+                if (tDate < ruleDate422025) {
+                    dailyRate = 5;
+                    maxPenalty = 200;
+                } else {
+                    if (hasPRE === "Yes") {
+                        dailyRate = 5;
+                        maxPenalty = 200;
+                    } else {
+                        dailyRate = 5;
+                        maxPenalty = 4000;
+                    }
+                }
+            } else { 
+                if (over100M === "Yes") {
+                    dailyRate = 20;
+                    maxPenalty = 20000;
+                } else {
+                    dailyRate = 20;
+                    maxPenalty = 1000;
+                }
+            }
+
+            outDailyRate.textContent = dailyRate;
+            outMaxPenalty.textContent = maxPenalty;
+
+            // 6. Calculate Uncapped Late Fee (Engine B13)[cite: 1]
+            const uncappedFee = penaltyDays * dailyRate;
+
+            // 7. Apply Exemptions and Statutory Caps (Engine B14)[cite: 1]
+            let finalFee = 0;
+            const dlbaDateLimit = new Date('2022-08-01T00:00:00');
+
+            if (isExempt === "Yes") {
+                finalFee = 0;
+            } else if (isDLBA === "Yes" && tDate < dlbaDateLimit) {
+                finalFee = 0;
+            } else {
+                finalFee = Math.min(uncappedFee, maxPenalty);
+            }
+
+            // Output Final Late Fee 
+            outLateFee.textContent = finalFee;
+            textPenaltyDays.textContent = penaltyDays;
+            textFinalFee.textContent = finalFee;
+        }
+    </script>
+</body>
+</html>
