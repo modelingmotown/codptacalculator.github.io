@@ -293,38 +293,34 @@
         <div class="panel">
             <div class="panel-header">Late Fee Determination</div>
             <div class="panel-content determination-content">
-                <p>STATUS: Late Fee Applies</p>
-                <p>EXPLANATION:<br>
-                Residential transfer on or after April 2, 2025<br>
-                with a PRE on file. Maximum late fee is capped<br>
-                at $200.</p>
-                <p>PENALTY DAYS: <span id="textPenaltyDays">37</span><br>
-                FINAL LATE FEE: $<span id="textFinalFee">185</span></p>
+                <p id="statusText">STATUS: Pending Calculation...</p>
+                <p id="explanationText">EXPLANATION:<br>
+                Please submit the form to view the determination.</p>
+                <p>PENALTY DAYS: <span id="textPenaltyDays">0</span><br>
+                FINAL LATE FEE: $<span id="textFinalFee">0</span></p>
             </div>
         </div>
 
         <!-- Column 3: Instructions -->
         <div class="panel">
-            <div class="panel-header">Instructions / Resources</div>
+            <div class="panel-header">Instructions</div>
             <div class="panel-content instructions-content">
                 <h4>Before calculating the late fee:</h4>
                 <ul>
-                    <li>Enter all information using the calendar popup and drop down menus.</li>
-                    <li>Review all selections before calculating late fee.</li>                    
-                    <li>Verify the determined late fee - confirm the applicable rule(s) were applied.</li>
-                </ul>               
+                    <li>Review all selections before relying on the calculated late fee, as values from a previous calculation may still be present.</li>
+                    <li>Enter or verify all information in the white input cells (B3:B9).</li>
+                    <li>Review the Late Fee Determination to confirm the applicable rule and calculated late fee.</li>
+                </ul>
+                
+                <h4>Shared Workbook</h4>
+                <ul>
+                    <li>This workbook is shared (desktop and web), be mindful of other users working. For individual use, download a local copy.</li>
+                </ul>
                 
                 <h4>Reminders</h4>
                 <ul>
                     <li>Tax auction purchases are subject to PTA late fees.</li>
                     <li>Family Transfers must be between blood relatives to qualify for exemptions.</li>
-                </ul>
-
-                <h4>Useful links:</h4>
-                <ul>
-                    <li><a href="https://detroitmi.gov/sites/detroitmi.localhost/files/forms/2025-04/L-4260%20Property%20Transfer%20Affidavit%20Form%20Rev%2003-25.pdf">PTA Form</a></li>
-                    <li><a href="https://detroitmi.gov/departments/office-chief-financial-officer/ocfo-divisions/office-assessor/property-assessment-documents">Property Assessment Documents</a></li>
-                    <li><a href="https://www.michigan.gov/taxes/-/media/Project/Websites/treasury/MISC_9/TransferOwnershipGuidelines.pdf?rev=ea1b94e506764e73962f7a993de570e0&hash=CBA999DB97340912852A65DA05C0203D">Transfer of Ownership Guidelines</a></li>
                 </ul>
             </div>
         </div>
@@ -352,8 +348,12 @@
         const outDailyRate = document.getElementById('outDailyRate');
         const outMaxPenalty = document.getElementById('outMaxPenalty');
         const outLateFee = document.getElementById('outLateFee');
+        
+        // Target determination window elements
         const textPenaltyDays = document.getElementById('textPenaltyDays');
         const textFinalFee = document.getElementById('textFinalFee');
+        const statusText = document.getElementById('statusText');
+        const explanationText = document.getElementById('explanationText');
 
         // Event listener for the Submit button
         submitBtn.addEventListener('click', calculateFee);
@@ -378,7 +378,7 @@
             outMaxPenalty.textContent = "0";
             outLateFee.textContent = "0";
 
-            // 2. Validate Manual Review Error States[cite: 1]
+            // 2. Validate Manual Review Error States
             if (fDate < tDate) {
                 alert("STATUS: MANUAL REVIEW REQUIRED\n\nEXPLANATION:\nThe PTA Filing Date occurs before the Transfer Date. Please verify both dates before relying on the calculated late fee.\n\nFINAL LATE FEE: Error!");
                 outLateFee.textContent = "Error!";
@@ -391,72 +391,89 @@
                 return;
             }
 
-            // Updated Condition: Alert user but continue calculation
             if ((propType === "Commercial" || propType === "Industrial" || propType === "Commercial/Industrial") && hasPRE === "Yes") {
                 alert("Please contact the Commercial team for follow up review.");
-                // Script continues instead of returning an error
             }
 
-            // 3. Calculate Days (Engine B4)[cite: 1]
+            // 3. Calculate Days
             const diffTime = fDate.getTime() - tDate.getTime();
             const daysSince = Math.floor(diffTime / (1000 * 3600 * 24));
             outDaysSince.textContent = daysSince;
 
-            // 4. Calculate Penalty Days (Engine B5)[cite: 1]
+            // 4. Calculate Penalty Days
             const penaltyDays = Math.max(0, daysSince - gracePeriod);
             outPenaltyDays.textContent = penaltyDays;
 
-            // 5. Determine Daily Rate and Maximum Penalty based on Statutory Rules[cite: 1]
+            // 5. Determine Daily Rate and Maximum Penalty based on Statutory Rules
             let dailyRate = 0;
             let maxPenalty = 0;
             const ruleDate422025 = new Date('2025-04-02T00:00:00');
+            
+            // Build the explanation text dynamically
+            let explanation = "";
 
             if (propType === "Residential") {
                 if (tDate < ruleDate422025) {
                     dailyRate = 5;
                     maxPenalty = 200;
+                    explanation = "Residential transfer prior to April 2, 2025. Maximum late fee is capped at $200.";
                 } else {
                     if (hasPRE === "Yes") {
                         dailyRate = 5;
                         maxPenalty = 200;
+                        explanation = "Residential transfer on or after April 2, 2025 with a PRE on file. Maximum late fee is capped at $200.";
                     } else {
                         dailyRate = 20;
                         maxPenalty = 4000;
+                        explanation = "Residential transfer on or after April 2, 2025 without a PRE on file. Maximum late fee is capped at $4,000.";
                     }
                 }
             } else { 
+                const propString = propType === "Commercial" ? "Commercial property" : "Industrial property";
                 if (over100M === "Yes") {
                     dailyRate = 20;
                     maxPenalty = 20000;
+                    explanation = `${propString} transfer with a sale price exceeding $100 Million. Maximum late fee is capped at $20,000.`;
                 } else {
                     dailyRate = 20;
                     maxPenalty = 1000;
+                    explanation = `${propString} transfer. Maximum late fee is capped at $1,000.`;
                 }
             }
 
             outDailyRate.textContent = dailyRate;
             outMaxPenalty.textContent = maxPenalty;
 
-            // 6. Calculate Uncapped Late Fee (Engine B13)[cite: 1]
+            // 6. Calculate Uncapped Late Fee 
             const uncappedFee = penaltyDays * dailyRate;
 
-            // 7. Apply Exemptions and Statutory Caps (Engine B14)[cite: 1]
+            // 7. Apply Exemptions and Statutory Caps
             let finalFee = 0;
             const dlbaDateLimit = new Date('2022-08-01T00:00:00');
 
             if (isExempt === "Yes") {
                 finalFee = 0;
+                explanation = "A Qualified Exemption applies. No late fee.";
             } else if (isDLBA === "Yes" && tDate < dlbaDateLimit) {
                 finalFee = 0;
+                explanation = "DLBA property transferred prior to August 1, 2022. No late fee.";
             } else {
                 finalFee = Math.min(uncappedFee, maxPenalty);
             }
+
+            // Update Panel Text
+            let status = finalFee === 0 && penaltyDays === 0 ? "No Late Fee" : "Late Fee Applies";
+            statusText.textContent = `STATUS: ${status}`;
+            explanationText.innerHTML = `EXPLANATION:<br>${explanation}`;
 
             // Output Final Late Fee 
             outLateFee.textContent = finalFee;
             textPenaltyDays.textContent = penaltyDays;
             textFinalFee.textContent = finalFee;
         }
+        
+        // Optionally run once on load to populate the initial state
+        calculateFee();
     </script>
 </body>
 </html>
