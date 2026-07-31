@@ -212,11 +212,11 @@
             <table>
                 <tr>
                     <td class="label-cell">Transfer Date</td>
-                    <td class="input-cell"><input type="date" id="transferDate" value="2026-05-01"></td>
+                    <td class="input-cell"><input type="date" id="transferDate"></td>
                 </tr>
                 <tr>
                     <td class="label-cell">PTA Filing Date</td>
-                    <td class="input-cell"><input type="date" id="filingDate" value="2026-07-22"></td>
+                    <td class="input-cell"><input type="date" id="filingDate"></td>
                 </tr>
                 <tr>
                     <td class="label-cell">Property Type</td>
@@ -266,24 +266,24 @@
                 </tr>
                 <tr>
                     <td class="calc-label">Days Since Transfer</td>
-                    <td class="calc-value" id="outDaysSince">82</td>
+                    <td class="calc-value" id="outDaysSince">0</td>
                 </tr>
                 <tr>
                     <td class="calc-label">Penalty Days</td>
-                    <td class="calc-value" id="outPenaltyDays">37</td>
+                    <td class="calc-value" id="outPenaltyDays">0</td>
                 </tr>
                 <tr>
                     <td class="calc-label">Daily Rate</td>
-                    <td class="calc-value" id="outDailyRate">5</td>
+                    <td class="calc-value" id="outDailyRate">0</td>
                 </tr>
                 <tr>
                     <td class="calc-label">Maximum Penalty</td>
-                    <td class="calc-value" id="outMaxPenalty">200</td>
+                    <td class="calc-value" id="outMaxPenalty">0</td>
                 </tr>
             </table>
             <div class="late-fee-row">
                 <span class="late-fee-label">Late Fee:</span>
-                <span class="late-fee-amount" id="outLateFee">185</span>
+                <span class="late-fee-amount" id="outLateFee">0</span>
             </div>
             
             <button id="submitBtn" class="submit-btn">Calculate Late Fee</button>
@@ -355,13 +355,31 @@
         const statusText = document.getElementById('statusText');
         const explanationText = document.getElementById('explanationText');
 
+        // Helper function to format Date object into YYYY-MM-DD for HTML input
+        function formatDateToISO(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Initialize default dynamic dates (Today and Today - 45 days)
+        function setDefaultDates() {
+            const today = new Date();
+            const pastDate = new Date();
+            pastDate.setDate(today.getDate() - 45);
+
+            filingDateInput.value = formatDateToISO(today);
+            transferDateInput.value = formatDateToISO(pastDate);
+        }
+
         // Event listener for the Submit button
         submitBtn.addEventListener('click', calculateFee);
 
         function calculateFee() {
             // 1. Get Values
-            const tDate = new Date(transferDateInput.value);
-            const fDate = new Date(filingDateInput.value);
+            const tDate = new Date(transferDateInput.value + 'T00:00:00');
+            const fDate = new Date(filingDateInput.value + 'T00:00:00');
             const propType = propertyTypeInput.value;
             const isExempt = exemptionInput.value;
             const hasPRE = preFiledInput.value;
@@ -378,7 +396,7 @@
             outMaxPenalty.textContent = "0";
             outLateFee.textContent = "0";
 
-            // 2. Validate Manual Review Error States
+            // 2. Validate Manual Review Error States[cite: 1]
             if (fDate < tDate) {
                 alert("STATUS: MANUAL REVIEW REQUIRED\n\nEXPLANATION:\nThe PTA Filing Date occurs before the Transfer Date. Please verify both dates before relying on the calculated late fee.\n\nFINAL LATE FEE: Error!");
                 outLateFee.textContent = "Error!";
@@ -395,21 +413,20 @@
                 alert("Please contact the Commercial team for follow up review.");
             }
 
-            // 3. Calculate Days
+            // 3. Calculate Days[cite: 1]
             const diffTime = fDate.getTime() - tDate.getTime();
             const daysSince = Math.floor(diffTime / (1000 * 3600 * 24));
             outDaysSince.textContent = daysSince;
 
-            // 4. Calculate Penalty Days
+            // 4. Calculate Penalty Days[cite: 1]
             const penaltyDays = Math.max(0, daysSince - gracePeriod);
             outPenaltyDays.textContent = penaltyDays;
 
-            // 5. Determine Daily Rate and Maximum Penalty based on Statutory Rules
+            // 5. Determine Daily Rate and Maximum Penalty based on Statutory Rules[cite: 1]
             let dailyRate = 0;
             let maxPenalty = 0;
             const ruleDate422025 = new Date('2025-04-02T00:00:00');
             
-            // Build the explanation text dynamically
             let explanation = "";
 
             if (propType === "Residential") {
@@ -444,10 +461,10 @@
             outDailyRate.textContent = dailyRate;
             outMaxPenalty.textContent = maxPenalty;
 
-            // 6. Calculate Uncapped Late Fee 
+            // 6. Calculate Uncapped Late Fee[cite: 1]
             const uncappedFee = penaltyDays * dailyRate;
 
-            // 7. Apply Exemptions and Statutory Caps
+            // 7. Apply Exemptions and Statutory Caps[cite: 1]
             let finalFee = 0;
             const dlbaDateLimit = new Date('2022-08-01T00:00:00');
 
@@ -472,7 +489,8 @@
             textFinalFee.textContent = finalFee;
         }
         
-        // Optionally run once on load to populate the initial state
+        // Automatically populate dates and run initial calculation on page load
+        setDefaultDates();
         calculateFee();
     </script>
 </body>
